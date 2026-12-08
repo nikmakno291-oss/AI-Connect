@@ -59,7 +59,7 @@ async def run_team(team: dict[str, Any], prompt: str, *, api_keys: dict[str, str
         draft = first.get("answer")
         if draft is not None:
             for member in members[1:]:
-                review_prompt = f"Исходная задача:\\n{prompt}\\n\\nОтвет для проверки:\\n{draft}\\n\\nНайди ошибки, проверь факты и предложи исправленный ответ."
+                review_prompt = f"Исходная задача:\n{prompt}\n\nОтвет для проверки:\n{draft}\n\nНайди ошибки, проверь факты и предложи исправленный ответ."
                 review = await call(member, review_prompt, "Ты независимый эксперт-рецензент. Проверь предыдущий ответ, не соглашайся автоматически.")
                 results.append(review)
                 if "answer" in review:
@@ -72,8 +72,8 @@ async def run_team(team: dict[str, Any], prompt: str, *, api_keys: dict[str, str
         else:
             drafts = await asyncio.gather(*(call(member, prompt, "Дай самостоятельный ответ. Он будет передан другой модели для синтеза.") for member in members[:-1]))
             results = list(drafts)
-            source_text = "\\n\\n".join(f"{item['name']}: {item.get('answer', item.get('error'))}" for item in drafts)
-            synthesis_prompt = f"Исходная задача:\\n{prompt}\\n\\nОтветы других моделей:\\n{source_text}\\n\\nСопоставь ответы, устрани противоречия и составь единый итог. Отметь неопределённость."
+            source_text = "\n\n".join(f"{item['name']}: {item.get('answer', item.get('error'))}" for item in drafts)
+            synthesis_prompt = f"Исходная задача:\n{prompt}\n\nОтветы других моделей:\n{source_text}\n\nСопоставь ответы, устрани противоречия и составь единый итог. Отметь неопределённость."
             synthesis = await call(members[-1], synthesis_prompt, "Ты редактор-синтезатор. Подготовь единый точный ответ на основе нескольких независимых мнений.")
             results.append(synthesis)
             final = synthesis.get("answer")
@@ -84,8 +84,8 @@ async def run_team(team: dict[str, Any], prompt: str, *, api_keys: dict[str, str
         tasks = [call(member, prompt, system) for member in members]
         results = await asyncio.gather(*tasks)
         if selected == "debate":
-            positions = "\\n\\n".join(f"{item['name']}: {item.get('answer', item.get('error'))}" for item in results)
-            second_round_prompt = f"Задача: {prompt}\\n\\nПозиции команды:\\n{positions}\\n\\nОцени аргументы остальных участников, укажи согласие и разногласия и дай уточнённый вывод."
+            positions = "\n\n".join(f"{item['name']}: {item.get('answer', item.get('error'))}" for item in results)
+            second_round_prompt = f"Задача: {prompt}\n\nПозиции команды:\n{positions}\n\nОцени аргументы остальных участников, укажи согласие и разногласия и дай уточнённый вывод."
             second_round = await asyncio.gather(*(call(member, second_round_prompt, "Это второй раунд обсуждения. Критически оцени позиции коллег и уточни собственный вывод.") for member in members))
             results.extend(second_round)
         successful = [item for item in results if "answer" in item]
@@ -95,7 +95,7 @@ async def run_team(team: dict[str, Any], prompt: str, *, api_keys: dict[str, str
             winning_text, votes = counts.most_common(1)[0]
             final = {"most_common_exact_answer": winning_text, "votes": votes, "note": "Сравнение точных текстовых совпадений, а не семантическое голосование."}
         elif selected == "debate" and successful:
-            final = "\\n\\n".join(f"{item['name']}: {item['answer']}" for item in successful[-len(members):])
+            final = "\n\n".join(f"{item['name']}: {item['answer']}" for item in successful[-len(members):])
         else:
-            final = "\\n\\n".join(f"{item['name']}: {item['answer']}" for item in successful) if successful else None
+            final = "\n\n".join(f"{item['name']}: {item['answer']}" for item in successful) if successful else None
     return {"team_id": team.get("id"), "strategy": selected, "results": results, "final": final, "success_count": sum("answer" in item for item in results), "error_count": sum("error" in item for item in results)}
