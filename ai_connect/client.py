@@ -16,42 +16,34 @@ from .exceptions import (
 class AIConnect:
     """Единый асинхронный интерфейс для нескольких ИИ-провайдеров."""
 
+    # Каталог провайдеров. Большинство используют OpenAI-compatible API.
+    # Конкретные модели и доступность зависят от аккаунта и региона.
     PROVIDERS: dict[str, dict[str, str]] = {
-        "openai": {
-            "base_url": "https://api.openai.com/v1",
-            "model": "gpt-4.1-mini",
-            "protocol": "openai",
-        },
-        "deepseek": {
-            "base_url": "https://api.deepseek.com",
-            "model": "deepseek-chat",
-            "protocol": "openai",
-        },
-        "groq": {
-            "base_url": "https://api.groq.com/openai/v1",
-            "model": "llama-3.3-70b-versatile",
-            "protocol": "openai",
-        },
-        "mistral": {
-            "base_url": "https://api.mistral.ai/v1",
-            "model": "mistral-small-latest",
-            "protocol": "openai",
-        },
-        "ollama": {
-            "base_url": "http://localhost:11434/v1",
-            "model": "llama3.2",
-            "protocol": "openai",
-        },
-        "gemini": {
-            "base_url": "https://generativelanguage.googleapis.com/v1beta",
-            "model": "gemini-2.5-flash",
-            "protocol": "gemini",
-        },
-        "claude": {
-            "base_url": "https://api.anthropic.com/v1",
-            "model": "claude-sonnet-4-20250514",
-            "protocol": "claude",
-        },
+        "openai": {"base_url": "https://api.openai.com/v1", "model": "gpt-4.1-mini", "protocol": "openai"},
+        "deepseek": {"base_url": "https://api.deepseek.com", "model": "deepseek-chat", "protocol": "openai"},
+        "groq": {"base_url": "https://api.groq.com/openai/v1", "model": "llama-3.3-70b-versatile", "protocol": "openai"},
+        "mistral": {"base_url": "https://api.mistral.ai/v1", "model": "mistral-small-latest", "protocol": "openai"},
+        "ollama": {"base_url": "http://localhost:11434/v1", "model": "llama3.2", "protocol": "openai"},
+        "gemini": {"base_url": "https://generativelanguage.googleapis.com/v1beta", "model": "gemini-2.5-flash", "protocol": "gemini"},
+        "claude": {"base_url": "https://api.anthropic.com/v1", "model": "claude-sonnet-4-20250514", "protocol": "claude"},
+        "openrouter": {"base_url": "https://openrouter.ai/api/v1", "model": "openai/gpt-4o-mini", "protocol": "openai"},
+        "xai": {"base_url": "https://api.x.ai/v1", "model": "grok-3-mini", "protocol": "openai"},
+        "together": {"base_url": "https://api.together.xyz/v1", "model": "meta-llama/Llama-3.3-70B-Instruct-Turbo", "protocol": "openai"},
+        "fireworks": {"base_url": "https://api.fireworks.ai/inference/v1", "model": "accounts/fireworks/models/llama-v3p3-70b-instruct", "protocol": "openai"},
+        "cerebras": {"base_url": "https://api.cerebras.ai/v1", "model": "llama-3.3-70b", "protocol": "openai"},
+        "perplexity": {"base_url": "https://api.perplexity.ai", "model": "sonar", "protocol": "openai"},
+        "deepinfra": {"base_url": "https://api.deepinfra.com/v1/openai", "model": "meta-llama/Meta-Llama-3.1-70B-Instruct", "protocol": "openai"},
+        "novita": {"base_url": "https://api.novita.ai/v3/openai", "model": "meta-llama/llama-3.1-8b-instruct", "protocol": "openai"},
+        "siliconflow": {"base_url": "https://api.siliconflow.com/v1", "model": "Qwen/Qwen2.5-7B-Instruct", "protocol": "openai"},
+        "sambanova": {"base_url": "https://api.sambanova.ai/v1", "model": "Meta-Llama-3.3-70B-Instruct", "protocol": "openai"},
+        "nvidia": {"base_url": "https://integrate.api.nvidia.com/v1", "model": "meta/llama-3.3-70b-instruct", "protocol": "openai"},
+        "hyperbolic": {"base_url": "https://api.hyperbolic.xyz/v1", "model": "meta-llama/Meta-Llama-3.1-70B-Instruct", "protocol": "openai"},
+        "nebius": {"base_url": "https://api.studio.nebius.com/v1", "model": "meta-llama/Meta-Llama-3.1-70B-Instruct", "protocol": "openai"},
+        "moonshot": {"base_url": "https://api.moonshot.ai/v1", "model": "moonshot-v1-8k", "protocol": "openai"},
+        "zhipu": {"base_url": "https://open.bigmodel.cn/api/paas/v4", "model": "glm-4-flash", "protocol": "openai"},
+        "dashscope": {"base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1", "model": "qwen-plus", "protocol": "openai"},
+        "01ai": {"base_url": "https://api.lingyiwanwu.com/v1", "model": "yi-large", "protocol": "openai"},
+        "baichuan": {"base_url": "https://api.baichuan-ai.com/v1", "model": "Baichuan4", "protocol": "openai"},
     }
 
     def __init__(
