@@ -65,7 +65,7 @@ class AIConnect:
             if catalogue_entry is None or catalogue_entry["integration"] != "custom":
                 available = ", ".join(sorted(self.PROVIDERS))
                 raise ValueError(
-                    f"Провайдер '{provider}' пока не имеет готового адаптера. "
+                    f"Неизвестный провайдер или адаптер '{provider}'. "
                     f"Встроенные профили: {available}. Для совместимого API "
                     "используйте provider='custom' и задайте base_url и model."
                 )
