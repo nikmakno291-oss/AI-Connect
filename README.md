@@ -48,28 +48,68 @@ async def main():
 asyncio.run(main())
 ```
 
-## Поддерживаемые провайдеры
+## Каталог ИИ-провайдеров
 
-| Провайдер | Идентификатор | Тип API |
-|---|---|---|
-| OpenAI | `openai` | OpenAI-compatible |
-| DeepSeek | `deepseek` | OpenAI-compatible |
-| Groq | `groq` | OpenAI-compatible |
-| Mistral | `mistral` | OpenAI-compatible |
-| Ollama | `ollama` | OpenAI-compatible |
-| Google Gemini | `gemini` | Gemini API |
-| Anthropic Claude | `claude` | Messages API |
+AI Connect предоставляет один общий интерфейс `AIConnect` для всех перечисленных сервисов. Для большинства используется OpenAI-compatible API; Gemini и Claude имеют отдельные адаптеры.
 
-Названия моделей и доступность API зависят от провайдера и вашего аккаунта. Модель можно указать явно:
+| № | Провайдер / платформа | ID в AI Connect |
+|---:|---|---|
+| 1 | OpenAI (GPT) | `openai` |
+| 2 | DeepSeek | `deepseek` |
+| 3 | Google Gemini | `gemini` |
+| 4 | Anthropic Claude | `claude` |
+| 5 | Groq | `groq` |
+| 6 | Mistral AI | `mistral` |
+| 7 | Ollama (локальные модели) | `ollama` |
+| 8 | OpenRouter | `openrouter` |
+| 9 | xAI (Grok) | `xai` |
+| 10 | Together AI | `together` |
+| 11 | Fireworks AI | `fireworks` |
+| 12 | Cerebras | `cerebras` |
+| 13 | Perplexity | `perplexity` |
+| 14 | DeepInfra | `deepinfra` |
+| 15 | Novita AI | `novita` |
+| 16 | SiliconFlow | `siliconflow` |
+| 17 | SambaNova | `sambanova` |
+| 18 | NVIDIA NIM | `nvidia` |
+| 19 | Hyperbolic | `hyperbolic` |
+| 20 | Nebius AI Studio | `nebius` |
+| 21 | Moonshot AI (Kimi) | `moonshot` |
+| 22 | Zhipu AI (GLM) | `zhipu` |
+| 23 | Alibaba Cloud DashScope (Qwen) | `dashscope` |
+| 24 | 01.AI (Yi) | `01ai` |
+| 25 | Baichuan | `baichuan` |
+
+**Важно:** это каталог интеграционных профилей, а не гарантия доступности каждой модели для каждого аккаунта. Провайдеры меняют модели, URL и региональные условия. Перед использованием проверьте актуальную модель в кабинете сервиса; при необходимости задайте `model` или `base_url` вручную.
+
+### Подключение 2–4 ИИ одновременно
+
+Каждый провайдер использует отдельный клиент и свой API-ключ. Этот пример отправляет один запрос трём сервисам параллельно:
 
 ```python
-AIConnect(
-    provider="deepseek",
-    api_key="...",
-    model="имя-модели",
-)
+import asyncio
+import os
+from ai_connect import AIConnect
+
+async def ask(provider, key_name, question):
+    async with AIConnect(provider, api_key=os.environ[key_name]) as ai:
+        return provider, await ai.chat(question)
+
+async def main():
+    question = "Кратко объясни, что такое Python."
+    results = await asyncio.gather(
+        ask("openai", "OPENAI_API_KEY", question),
+        ask("deepseek", "DEEPSEEK_API_KEY", question),
+        ask("gemini", "GEMINI_API_KEY", question),
+    )
+    for provider, answer in results:
+        print(f"--- {provider} ---")
+        print(answer)
+
+asyncio.run(main())
 ```
 
+Чтобы подключить четвёртый ИИ, добавьте ещё один вызов `ask(...)` с его ID и переменной окружения.
 ## История диалога
 
 Историю можно передать самостоятельно:
