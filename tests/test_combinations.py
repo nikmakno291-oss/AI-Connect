@@ -25,3 +25,14 @@ def test_unknown_strategy_is_rejected():
     import pytest
     with pytest.raises(ValueError, match="Неизвестная стратегия"):
         list(generate_combinations(strategy="magic"))
+
+
+
+def test_runner_rejects_unknown_strategy():
+    import asyncio
+    import pytest
+    from совместные import run_team
+
+    team = {"id": "test", "strategy": "parallel", "members": [{"id": "x", "name": "Unknown", "route": "unknown"}]}
+    with pytest.raises(ValueError, match="Неизвестная стратегия"):
+        asyncio.run(run_team(team, "hello", strategy="invalid"))
