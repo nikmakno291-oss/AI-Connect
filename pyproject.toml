@@ -19,6 +19,9 @@ dev = [
     "pytest-asyncio>=0.23",
     "respx>=0.21",
 ]
+local-model = [
+    "llama-cpp-python>=0.2.90",
+]
 
 [tool.setuptools.packages.find]
 include = ["ai_connect*", "совместные*"]
