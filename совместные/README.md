@@ -1,47 +1,25 @@
-# Совместная работа ИИ
+# Совместные комбинации реальных ИИ
 
-Здесь находятся сценарии, в которых несколько разных ИИ работают над одной задачей.
+Перечислены семейства моделей и их создатели, а не приложения-агрегаторы: GPT (OpenAI), Claude (Anthropic), Gemini (Google), DeepSeek, Grok (xAI), Llama (Meta), Mistral, Qwen, GLM, Kimi, Yi, Baichuan, MiniMax, Hunyuan, ERNIE, Command, Jamba, Granite, Nova, Phi и Nemotron.
 
-Это отдельное направление проекта: провайдеры не просто перечислены рядом, а объединяются в общий рабочий процесс.
+## Комбинации генерируются автоматически
 
-## Варианты совместной работы
-
-- **Параллельно:** несколько ИИ независимо отвечают на один вопрос.
-- **Проверка:** один ИИ готовит ответ, другой проверяет его.
-- **Команда:** разные ИИ выполняют разные этапы задачи, а итог собирается в один результат.
-
-## Пример
-
-Файл `parallel.py` показывает параллельный запуск нескольких провайдеров. Для каждого ИИ нужен собственный API-ключ.
+Не нужно создавать миллионы папок и файлов вручную. Для 21 семейства доступно 210 уникальных пар, 1 330 троек, 5 985 команд по 4 ИИ и 20 349 команд по 5 ИИ. Количество быстро растёт. При учёте порядка GPT → Claude отличается от Claude → GPT.
 
 ```python
-import asyncio
-import os
-
-from ai_connect import AIConnect
-
-
-async def ask(provider: str, key_name: str, question: str):
-    async with AIConnect(provider, api_key=os.environ[key_name]) as ai:
-        return provider, await ai.chat(question)
-
-
-async def main():
-    question = "Предложи три идеи полезного Python-проекта."
-    tasks = [
-        ask("openai", "OPENAI_API_KEY", question),
-        ask("deepseek", "DEEPSEEK_API_KEY", question),
-        ask("gemini", "GEMINI_API_KEY", question),
-    ]
-
-    for provider, answer in await asyncio.gather(*tasks):
-        print(f"\n--- {provider} ---\n{answer}")
-
-
-if __name__ == "__main__":
-    asyncio.run(main())
+from совместные import generate_combinations, count_combinations
+print("Пар:", count_combinations(2))
+for team in generate_combinations(size=3, strategy="debate", limit=20):
+    print(team["id"], [m["name"] for m in team["members"]])
 ```
 
-## Важно
+## Стратегии
 
-Совместная работа не означает, что модели автоматически обмениваются мыслями или имеют общий контекст. Передача ответов между этапами должна быть явно реализована в сценарии.
+- `parallel` — независимые ответы;
+- `pipeline` — передача ответа по цепочке;
+- `debate` — обсуждение разных решений;
+- `review` — взаимная проверка;
+- `majority_vote` — голосование;
+- `synthesis` — объединение ответов в итог.
+
+Модуль создаёт описания команд, но не притворяется, что все модели уже подключены. Для реального запуска нужны действующий API/локальный сервер, ключи и реализованные адаптеры. Маршрут и model ID нужно проверять у провайдера: они меняются.
