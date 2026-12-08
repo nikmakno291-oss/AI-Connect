@@ -13,7 +13,7 @@ class Gromat:
         if any(x in low for x in ("как тебя зовут","твое имя","твоё имя","кто ты")):
             answer="Меня зовут Gromat. Я локальный ИИ-проект, который развивается прямо здесь."
         elif self.model and self.model.available:
-            answer=self.model.reply(text,self.memory.items if self.settings.memory_enabled else [])
+            answer=self.model.reply(text,self.memory.items if self.settings.memory_enabled else [],self.settings)
         elif low in {"привет","здравствуй","здравствуйте","хай","hello","hi"}:
             answer="Привет! Я Gromat. Подключи совместимую локальную GGUF-модель в настройках, чтобы включить полноценную генерацию ответов."
         else:
