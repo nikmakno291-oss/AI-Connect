@@ -21,7 +21,7 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["ai_connect*"]
+include = ["ai_connect*", "совместные*"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
