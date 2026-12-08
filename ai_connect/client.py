@@ -6,6 +6,7 @@ from typing import Any
 
 import httpx
 
+from .catalog import PROVIDER_CATALOG
 from .exceptions import (
     AuthenticationError,
     ProviderError,
@@ -55,20 +56,42 @@ class AIConnect:
         timeout: float = 60.0,
     ) -> None:
         provider = provider.strip().lower()
-        if provider not in self.PROVIDERS:
-            available = ", ".join(sorted(self.PROVIDERS))
-            raise ValueError(
-                f"Неизвестный провайдер '{provider}'. Доступны: {available}"
-            )
-
-        if provider != "ollama" and not api_key:
-            raise AuthenticationError(
-                f"Для провайдера '{provider}' необходимо передать api_key."
-            )
         if timeout <= 0:
             raise ValueError("timeout должен быть больше нуля.")
 
-        config = self.PROVIDERS[provider]
+        config = self.PROVIDERS.get(provider)
+        if config is None:
+            catalogue_entry = PROVIDER_CATALOG.get(provider)
+            if catalogue_entry is None or catalogue_entry["integration"] != "custom":
+                available = ", ".join(sorted(self.PROVIDERS))
+                raise ValueError(
+                    f"Провайдер '{provider}' пока не имеет готового адаптера. "
+                    f"Встроенные профили: {available}. Для совместимого API "
+                    "используйте provider='custom' и задайте base_url и model."
+                )
+            if not base_url or not model:
+                raise ValueError(
+                    f"Для '{provider}' необходимо указать base_url и model. "
+                    "Укажите URL совместимого OpenAI API, обычно заканчивающийся на /v1."
+                )
+            local_services = {
+                "vllm", "lm_studio", "llamacpp", "localai",
+                "jan", "litellm", "xinference", "tgi",
+            }
+            if provider not in local_services and not api_key:
+                raise AuthenticationError(
+                    f"Для облачного провайдера '{provider}' необходимо передать api_key."
+                )
+            config = {"protocol": "openai", "base_url": base_url, "model": model}
+
+        if provider != "ollama" and provider not in {
+            "vllm", "lm_studio", "llamacpp", "localai", "jan",
+            "litellm", "xinference", "tgi",
+        } and not api_key:
+            raise AuthenticationError(
+                f"Для провайдера '{provider}' необходимо передать api_key."
+            )
+
         self.provider = provider
         self.api_key = api_key
         self.model = model or config["model"]
