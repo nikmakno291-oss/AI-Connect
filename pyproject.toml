@@ -24,7 +24,7 @@ local-model = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["ai_connect*", "совместные*"]
+include = ["ai_connect*", "совместные*", "gromat*"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
