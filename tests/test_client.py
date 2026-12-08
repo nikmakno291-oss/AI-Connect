@@ -15,10 +15,11 @@ def test_api_key_is_required():
         AIConnect("deepseek")
 
 
-def test_provider_defaults():
-    client = AIConnect("ollama")
-    assert client.provider == "ollama"
-    assert client.model == "llama3.2"
+@pytest.mark.asyncio
+async def test_provider_defaults():
+    async with AIConnect("ollama") as client:
+        assert client.provider == "ollama"
+        assert client.model == "llama3.2"
 
 
 @pytest.mark.asyncio
