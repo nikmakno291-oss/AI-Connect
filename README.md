@@ -2,7 +2,7 @@
 
 **AI Connect** — асинхронная Python-библиотека с единым интерфейсом для работы с несколькими ИИ-провайдерами.
 
-> Версия: 0.1.0 · Python 3.11+
+> Версия: 0.2.0 · Python 3.11+
 
 ## Возможности
 
@@ -50,6 +50,8 @@ asyncio.run(main())
 
 ## Каталог ИИ-провайдеров
 
+В библиотеке есть справочный каталог из 50+ сервисов и примеры моделей. Статусы интеграции разделены: `direct` — готовый встроенный профиль; `custom` — OpenAI-compatible endpoint, для которого нужно указать URL и модель; `planned` — сервис пока только в справочнике и ещё не подключён встроенным адаптером. Получить список можно через `list_providers()` и `list_models("openai")`.
+
 AI Connect предоставляет один общий интерфейс `AIConnect` для всех перечисленных сервисов. Для большинства используется OpenAI-compatible API; Gemini и Claude имеют отдельные адаптеры.
 
 | № | Провайдер / платформа | ID в AI Connect |
@@ -79,6 +81,37 @@ AI Connect предоставляет один общий интерфейс `AI
 | 23 | Alibaba Cloud DashScope (Qwen) | `dashscope` |
 | 24 | 01.AI (Yi) | `01ai` |
 | 25 | Baichuan | `baichuan` |
+| 26 | Hugging Face Inference Providers | `huggingface` (custom) |
+| 27 | GitHub Models | `github_models` (custom) |
+| 28 | Microsoft Azure OpenAI | `azure_openai` (planned) |
+| 29 | Google Vertex AI | `vertex_ai` (planned) |
+| 30 | Amazon Bedrock | `bedrock` (planned) |
+| 31 | Cloudflare Workers AI | `cloudflare` (planned) |
+| 32 | IBM watsonx | `ibm_watsonx` (planned) |
+| 33 | vLLM Server | `vllm` (custom) |
+| 34 | LM Studio | `lm_studio` (custom) |
+| 35 | llama.cpp Server | `llamacpp` (custom) |
+| 36 | LocalAI | `localai` (custom) |
+| 37 | Jan | `jan` (custom) |
+| 38 | LiteLLM Proxy | `litellm` (custom) |
+| 39 | Xinference | `xinference` (custom) |
+| 40 | Hugging Face TGI | `tgi` (custom) |
+| 41 | OVHcloud AI Endpoints | `ovhcloud` (planned) |
+| 42 | Scaleway Generative APIs | `scaleway` (planned) |
+| 43 | Azure AI Model Inference | `azure_ai` (planned) |
+| 44 | Tencent Hunyuan | `tencent_hunyuan` (planned) |
+| 45 | Baidu Qianfan | `baidu_qianfan` (planned) |
+| 46 | MiniMax | `minimax` (planned) |
+| 47 | StepFun | `stepfun` (planned) |
+| 48 | ModelScope | `modelscope` (planned) |
+| 49 | Gitee AI | `gitee_ai` (planned) |
+| 50 | Huawei ModelArts | `huawei_modelarts` (planned) |
+| 51 | Lepton AI | `lepton` (planned) |
+| 52 | Replicate | `replicate` (planned) |
+| 53 | Inference.net | `inference_net` (planned) |
+| 54 | FriendliAI | `friendli` (planned) |
+| 55 | Predibase | `predibase` (planned) |
+| 56 | Anyscale Endpoints (legacy) | `anyscale` (planned/legacy) |
 
 **Важно:** это каталог интеграционных профилей, а не гарантия доступности каждой модели для каждого аккаунта. Провайдеры меняют модели, URL и региональные условия. Перед использованием проверьте актуальную модель в кабинете сервиса; при необходимости задайте `model` или `base_url` вручную.
 
@@ -110,6 +143,33 @@ asyncio.run(main())
 ```
 
 Чтобы подключить четвёртый ИИ, добавьте ещё один вызов `ask(...)` с его ID и переменной окружения.
+### Каталог моделей в Python
+
+```python
+from ai_connect import list_providers, list_models
+
+for item in list_providers():
+    print(item["id"], item["name"], item["integration"])
+
+print(list_models("openai"))
+```
+
+### Подключение совместимого endpoint
+
+Для каталогов со статусом `custom` можно использовать общий OpenAI-compatible адаптер. Укажите адрес API и точный ID модели из кабинета сервиса:
+
+```python
+async with AIConnect(
+    "lm_studio",
+    base_url="http://localhost:1234/v1",
+    model="local-model",
+) as ai:
+    print(await ai.chat("Привет!"))
+```
+
+Для облачных custom-провайдеров передавайте API-ключ. Для локальных серверов из списка поддерживается работа без ключа, если сам сервер не требует авторизацию.
+
+Сервисы со статусом `planned` пока представлены только в каталоге. Их наличие в справочнике **не означает**, что прямой вызов через `AIConnect` уже реализован.
 ## История диалога
 
 Историю можно передать самостоятельно:
