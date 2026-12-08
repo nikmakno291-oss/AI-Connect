@@ -23,3 +23,36 @@ for team in generate_combinations(size=3, strategy="debate", limit=20):
 - `synthesis` — объединение ответов в итог.
 
 Модуль создаёт описания команд, но не притворяется, что все модели уже подключены. Для реального запуска нужны действующий API/локальный сервер, ключи и реализованные адаптеры. Маршрут и model ID нужно проверять у провайдера: они меняются.
+
+## Реальный запуск команды
+
+Функция `run_team` вызывает модели через существующие адаптеры AI Connect. Передай ключи в словаре по ID маршрута. Пример ниже использует GPT, Claude и Gemini:
+
+```python
+import asyncio
+from совместные import generate_combinations, run_team
+
+async def main():
+    team = next(
+        item for item in generate_combinations(size=3, limit=1000)
+        if {member["id"] for member in item["members"]} == {"openai", "anthropic", "google"}
+    )
+    result = await run_team(
+        team,
+        "Предложите план изучения Python для новичка.",
+        api_keys={
+            "openai": "ключ OpenAI",
+            "claude": "ключ Anthropic",
+            "gemini": "ключ Google",
+        },
+        strategy="synthesis",
+    )
+    print(result["final"])
+    print("Ошибок:", result["error_count"])
+
+asyncio.run(main())
+```
+
+Не вставляй настоящие ключи в публичный код или GitHub. В реальном проекте передавай их из переменных окружения. `run_team` поддерживает ограничение параллелизма и возвращает ошибки отдельно по каждому участнику.
+
+Некоторые семейства из каталога пока не имеют прямого адаптера в текущем клиенте. Для них генератор создаёт конфигурацию, но исполнитель вернёт понятную ошибку вместо имитации успешного подключения.
